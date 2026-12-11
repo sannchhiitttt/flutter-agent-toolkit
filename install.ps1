@@ -1,4 +1,4 @@
-﻿# ==============================================================================
+# ==============================================================================
 # Flutter Agent Toolkit — Cross-Platform Installer (Windows PowerShell)
 # Installs MCP Servers (Dart, Marionette, Graphify, EvolveMem, Headroom),
 # deploys Agent Skills, resolves paths, and cross-checks the setup.

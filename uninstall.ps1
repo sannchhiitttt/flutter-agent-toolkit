@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 Flutter Agent Toolkit — Uninstaller (Windows PowerShell)
 #>
