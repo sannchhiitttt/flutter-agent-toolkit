@@ -1,12 +1,15 @@
 ﻿# ==============================================================================
 # Flutter Agent Toolkit — Cross-Platform Installer (Windows PowerShell)
-# Installs MCP Servers (EvolveMem, Graphify, Marionette, Dart) & Agent Skills
+# Installs MCP Servers (Dart, Marionette, Graphify, EvolveMem, Headroom),
+# deploys Agent Skills, resolves paths, and cross-checks the setup.
 # ==============================================================================
 
 [CmdletBinding()]
 param (
     [string]$Target = (Get-Location).Path,
     [switch]$Global,
+    [string]$HeadroomProxyUrl = "",
+    [switch]$Verify,
     [switch]$Yes
 )
 
@@ -32,49 +35,117 @@ function Write-Err {
     Write-Host "[ERROR] $Message" -ForegroundColor Red
 }
 
+function Add-ToolPathsToSession {
+    $candidates = @(
+        (Join-Path $env:LOCALAPPDATA "Pub\Cache\bin"),
+        (Join-Path $env:USERPROFILE ".local\bin"),
+        (Join-Path $env:USERPROFILE ".cargo\bin")
+    )
+    foreach ($dir in $candidates) {
+        if ((Test-Path $dir) -and ($env:Path -notlike "*$dir*")) {
+            $env:Path = "$dir;$env:Path"
+        }
+    }
+}
+
 Write-Host @"
 ╔════════════════════════════════════════════════════════════════════╗
 ║                   FLUTTER AGENT TOOLKIT                            ║
-║        AI-Agentic MCP Servers & Skills for Supercharged Flutter    ║
+║     AI-Agentic MCP Servers, Headroom & Skills for Flutter          ║
 ╚════════════════════════════════════════════════════════════════════╝
 "@ -ForegroundColor Cyan
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+if (-not (Test-Path $Target)) {
+    New-Item -ItemType Directory -Path $Target -Force | Out-Null
+}
+$Target = (Resolve-Path $Target).Path
+Add-ToolPathsToSession
 
 # 1. Prerequisites Check
 Write-Step "Checking prerequisites on Windows..."
 
-# Check Python
-$PythonCmd = Get-Command python -ErrorAction SilentlyContinue
-if (-not $PythonCmd) {
-    $PythonCmd = Get-Command py -ErrorAction SilentlyContinue
+function Resolve-Python310Plus {
+    $candidates = @()
+    foreach ($cmdName in @("python", "python3", "py")) {
+        foreach ($cmd in (Get-Command -All $cmdName -ErrorAction SilentlyContinue)) {
+            if ($cmd.Source -and ($cmd.Source -notlike "*\Microsoft\WindowsApps\*")) {
+                $candidates += $cmd.Source
+            }
+        }
+    }
+    $extraGlobs = @(
+        (Join-Path $env:LOCALAPPDATA "Programs\Python\Python3*\python.exe"),
+        "C:\Python3*\python.exe",
+        (Join-Path $env:ProgramFiles "Python3*\python.exe"),
+        (Join-Path $env:APPDATA "uv\python\cpython-3.*\python.exe")
+    )
+    foreach ($pattern in $extraGlobs) {
+        Get-Item $pattern -ErrorAction SilentlyContinue | ForEach-Object { $candidates += $_.FullName }
+    }
+
+    foreach ($exe in ($candidates | Select-Object -Unique)) {
+        try {
+            $ok = & $exe -c "import sys; print('1' if sys.version_info >= (3, 10) else '0')" 2>$null
+            if ($LASTEXITCODE -eq 0 -and $ok -eq "1") {
+                return $exe
+            }
+        } catch {
+            continue
+        }
+    }
+    return $null
 }
-if (-not $PythonCmd) {
-    Write-Err "Python is not found in PATH. Please install Python 3.10+ from python.org or via 'winget install Python.Python.3.12'."
+
+$PythonPath = Resolve-Python310Plus
+if (-not $PythonPath) {
+    Write-Err "Python 3.10+ was not found (note: Microsoft Store WindowsApps stubs are ignored)."
+    Write-Err "Install Python via 'winget install Python.Python.3.12' and re-run this script."
     exit 1
 }
-$PythonPath = $PythonCmd.Source
-Write-Success "Found Python at: $PythonPath"
+Write-Success "Found Python 3.10+ at: $PythonPath"
 
-# Check Git
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     Write-Err "Git is not installed. Please install Git via 'winget install Git.Git'."
     exit 1
 }
 Write-Success "Found Git."
 
-# Check Dart / Flutter
+# Detect Dart / Flutter across PATH and standard Windows SDK locations
 $DartCmd = Get-Command dart -ErrorAction SilentlyContinue
 if (-not $DartCmd) {
-    $FlutterCmd = Get-Command flutter -ErrorAction SilentlyContinue
-    if ($FlutterCmd) {
-        $DartPath = Join-Path (Split-Path -Parent $FlutterCmd.Source) "dart.bat"
-    } else {
-        Write-Warn "Neither 'dart' nor 'flutter' was found in PATH."
-        Write-Warn "Please install Flutter SDK and add it to your System PATH."
+    $CommonFlutterPaths = @(
+        (Join-Path $env:USERPROFILE "flutter\bin"),
+        (Join-Path $env:USERPROFILE "develop\flutter\bin"),
+        (Join-Path $env:USERPROFILE "fvm\default\bin"),
+        "C:\src\flutter\bin",
+        "C:\flutter\bin",
+        "C:\tools\flutter\bin"
+    )
+    foreach ($p in $CommonFlutterPaths) {
+        if ((Test-Path (Join-Path $p "dart.bat")) -or (Test-Path (Join-Path $p "dart.exe"))) {
+            $env:Path = "$p;$env:Path"
+            $DartCmd = Get-Command dart -ErrorAction SilentlyContinue
+            Write-Success "Found Dart/Flutter SDK at: $p"
+            break
+        }
     }
+}
+if ($DartCmd) {
+    Write-Success "Found Dart SDK at: $($DartCmd.Source)"
 } else {
-    Write-Success "Found Dart SDK."
+    Write-Warn "Neither 'dart' nor 'flutter' was found in PATH or standard directories."
+    Write-Warn "Dart SDK MCP and Marionette MCP require Flutter/Dart SDK."
+}
+
+if ($Verify) {
+    Write-Step "Cross-checking requirements and MCP server health..."
+    $VerifyArgs = @("$ScriptDir\tools\verify_toolkit.py", "--target", $Target, "--toolkit", $ScriptDir)
+    if ($Global) {
+        $VerifyArgs += "--global-skills"
+    }
+    & $PythonPath @VerifyArgs
+    exit $LASTEXITCODE
 }
 
 # Check or install Astral 'uv'
@@ -82,7 +153,7 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
     Write-Step "Installing uv (fast Python package manager)..."
     try {
         Invoke-RestMethod https://astral.sh/uv/install.ps1 | Invoke-Expression
-        $env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"
+        Add-ToolPathsToSession
     } catch {
         Write-Warn "Could not install uv automatically. Falling back to standard pip."
     }
@@ -95,23 +166,37 @@ Write-Step "Installing MCP Servers..."
 if (Get-Command dart -ErrorAction SilentlyContinue) {
     Write-Host "Activating marionette_mcp via dart pub..."
     dart pub global activate marionette_mcp
-    $PubBin = Join-Path $env:LOCALAPPDATA "Pub\Cache\bin"
-    if ($env:Path -notlike "*$PubBin*") {
-        $env:Path = "$PubBin;$env:Path"
-    }
+    Add-ToolPathsToSession
     Write-Success "marionette_mcp installed."
 } else {
-    Write-Warn "Skipping marionette_mcp installation (dart not found in PATH)."
+    Write-Warn "Skipping marionette_mcp installation (dart not found)."
 }
 
 # Graphify MCP (AST Knowledge Graph)
 Write-Host "Installing graphify MCP server..."
 if (Get-Command uv -ErrorAction SilentlyContinue) {
     uv tool install --force graphifyy
+    if ($LASTEXITCODE -ne 0) {
+        & $PythonPath -m pip install --user graphifyy
+    }
 } else {
     & $PythonPath -m pip install --user graphifyy
 }
+Add-ToolPathsToSession
 Write-Success "graphify-mcp installed."
+
+# Headroom (Context Compression MCP + Proxy)
+Write-Host "Installing Headroom (headroom-ai[all])..."
+if (Get-Command uv -ErrorAction SilentlyContinue) {
+    uv tool install --force "headroom-ai[all]"
+    if ($LASTEXITCODE -ne 0) {
+        & $PythonPath -m pip install --user "headroom-ai[all]"
+    }
+} else {
+    & $PythonPath -m pip install --user "headroom-ai[all]"
+}
+Add-ToolPathsToSession
+Write-Success "headroom installed."
 
 # EvolveMem MCP (Persistent Memory)
 Write-Host "Configuring EvolveMem MCP server..."
@@ -136,101 +221,52 @@ $ReqFile = Join-Path $ScriptDir "tools\evolvemem_mcp\requirements.txt"
 $MemDbPath = Join-Path $EvolveMemDir "memories.sqlite3"
 $ServerPy = Join-Path $ScriptDir "tools\evolvemem_mcp\server.py"
 
-# Create run_evolvemem.cmd batch wrapper
-$CmdWrapper = Join-Path $ScriptDir "tools\evolvemem_mcp\run_evolvemem.cmd"
-"@echo off`n`"$VenvPython`" `"$ServerPy`" --db `"$MemDbPath`" %*" | Out-File -FilePath $CmdWrapper -Encoding ascii
+# Store wrapper in ~/.evolvemem so the cloned repo stays clean
+$CmdWrapper = Join-Path $EvolveMemDir "run_evolvemem.cmd"
+$WrapperContent = "@echo off`r`n`"$VenvPython`" `"$ServerPy`" --db `"$MemDbPath`" %*`r`n"
+[System.IO.File]::WriteAllText($CmdWrapper, $WrapperContent, [System.Text.UTF8Encoding]::new($false))
 
 Write-Success "EvolveMem configured with SQLite database at $MemDbPath"
 
 # 3. Deploy Skills
 Write-Step "Deploying Agent Skills..."
-$TargetDirs = @()
+$SkillArgs = @("$ScriptDir\tools\install_skills.py", "--target", $Target, "--toolkit", $ScriptDir)
 if ($Global) {
-    $TargetDirs += (Join-Path $env:USERPROFILE ".gemini\skills")
-    $TargetDirs += (Join-Path $env:USERPROFILE ".claude\skills")
-    $TargetDirs += (Join-Path $env:USERPROFILE ".agents\skills")
-} else {
-    $TargetDirs += (Join-Path $Target ".gemini\skills")
-    $TargetDirs += (Join-Path $Target ".claude\skills")
-    $TargetDirs += (Join-Path $Target ".agents\skills")
+    $SkillArgs += "--global"
+}
+& $PythonPath @SkillArgs
+
+# 4. Resolve Paths & Merge MCP Configuration (UTF-8 without BOM)
+Write-Step "Resolving executable paths and generating MCP configuration files..."
+$CfgArgs = @(
+    "$ScriptDir\tools\configure_mcp.py",
+    "--target", $Target,
+    "--toolkit", $ScriptDir,
+    "--evolvemem-python", $VenvPython,
+    "--evolvemem-db", $MemDbPath
+)
+if ($HeadroomProxyUrl) {
+    $CfgArgs += @("--headroom-proxy-url", $HeadroomProxyUrl)
+}
+& $PythonPath @CfgArgs
+if ($LASTEXITCODE -ne 0) {
+    Write-Err "Failed to configure MCP JSON files."
+    exit $LASTEXITCODE
 }
 
-foreach ($dest in $TargetDirs) {
-    if (-not (Test-Path $dest)) {
-        New-Item -ItemType Directory -Path $dest -Force | Out-Null
-    }
-    # Copy Flutter skills
-    $FlutterSkills = Join-Path $ScriptDir "skills\flutter\*"
-    if (Test-Path (Join-Path $ScriptDir "skills\flutter")) {
-        Copy-Item -Path $FlutterSkills -Destination $dest -Recurse -Force
-    }
-    # Copy Design skills
-    $DesignSkills = Join-Path $ScriptDir "skills\design\*"
-    if (Test-Path (Join-Path $ScriptDir "skills\design")) {
-        Copy-Item -Path $DesignSkills -Destination $dest -Recurse -Force
-    }
-    # Copy SEO skills
-    $SeoSkills = Join-Path $ScriptDir "skills\seo\*"
-    if (Test-Path (Join-Path $ScriptDir "skills\seo")) {
-        Copy-Item -Path $SeoSkills -Destination $dest -Recurse -Force
-    }
+# 5. Cross-Check Everything
+Write-Step "Cross-checking all requirements, paths, and MCP servers..."
+$VerifyArgs = @("$ScriptDir\tools\verify_toolkit.py", "--target", $Target, "--toolkit", $ScriptDir)
+if ($Global) {
+    $VerifyArgs += "--global-skills"
 }
-Write-Success "Skills successfully copied to target environments."
+& $PythonPath @VerifyArgs
+$VerifyExit = $LASTEXITCODE
 
-# 4. Generate MCP Configuration
-Write-Step "Generating MCP configuration files..."
-$VsCodeDir = Join-Path $Target ".vscode"
-if (-not (Test-Path $VsCodeDir)) {
-    New-Item -ItemType Directory -Path $VsCodeDir -Force | Out-Null
+if ($VerifyExit -ne 0) {
+    Write-Err "One or more required checks failed. Review the [FAIL] items above."
+    exit $VerifyExit
 }
-
-$VenvPythonJson = $VenvPython.Replace("\", "/")
-$ServerPyJson = $ServerPy.Replace("\", "/")
-$MemDbJson = $MemDbPath.Replace("\", "/")
-
-$McpJsonContent = @"
-{
-  "mcpServers": {
-    "dart-mcp-server": {
-      "command": "dart",
-      "args": ["mcp-server"],
-      "cwd": "`${workspaceFolder}"
-    },
-    "marionette_mcp": {
-      "command": "marionette_mcp",
-      "args": [],
-      "cwd": "`${workspaceFolder}"
-    },
-    "graphify": {
-      "command": "graphify-mcp",
-      "args": [
-        "--graph",
-        "`${workspaceFolder}/.graphify_ast.json"
-      ],
-      "cwd": "`${workspaceFolder}"
-    },
-    "evolvemem-memory": {
-      "command": "$VenvPythonJson",
-      "args": [
-        "$ServerPyJson",
-        "--db",
-        "$MemDbJson"
-      ],
-      "cwd": "`${workspaceFolder}"
-    }
-  }
-}
-"@
-
-$VsCodeMcpPath = Join-Path $VsCodeDir "mcp.json"
-$RootMcpPath = Join-Path $Target ".mcp.json"
-
-$McpJsonContent | Out-File -FilePath $VsCodeMcpPath -Encoding utf8
-$McpJsonContent | Out-File -FilePath $RootMcpPath -Encoding utf8
-
-Write-Success "Generated MCP configs at:"
-Write-Host "  - $VsCodeMcpPath"
-Write-Host "  - $RootMcpPath"
 
 Write-Host @"
 
@@ -238,7 +274,12 @@ Write-Host @"
 🎉 Installation Complete! Flutter Agent Toolkit is Ready on Windows! 🎉
 ════════════════════════════════════════════════════════════════════
 
+Optional Headroom Proxy Mode:
+  Run '.\tools\headroom\start-proxy.ps1' or 'headroom wrap claude'
+  for automatic transparent context compression.
+
 Next Steps:
-  1. Open your project in VS Code, Cursor, or Antigravity.
+  1. Open $Target in VS Code, Cursor, or Antigravity.
   2. Launch your Flutter app and let your AI agent write, test, and refactor!
+  3. Re-run '.\install.ps1 -Verify -Target "$Target"' anytime to cross-check.
 "@ -ForegroundColor Green

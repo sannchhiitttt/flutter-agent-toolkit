@@ -28,7 +28,7 @@ Add this to your VS Code user `mcp.json`:
   "mcpServers": {
     "evolvemem-memory": {
       "command": "python3",
-      "args": ["/home/sanchitbhise/Projects/vamika/tools/evolvemem_mcp/server.py", "--db", "/home/sanchitbhise/.evolvemem/memories.sqlite3"],
+      "args": ["/path/to/flutter-agent-toolkit/tools/evolvemem_mcp/server.py", "--db", "~/.evolvemem/memories.sqlite3"],
       "type": "stdio"
     }
   }

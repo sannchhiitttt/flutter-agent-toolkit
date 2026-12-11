@@ -3,7 +3,7 @@
 # 🚀 Flutter Agent Toolkit
 ### *The Ultimate AI-Agentic Development Environment & MCP Suite for Flutter*
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/sannchhiitttt/flutter-agent-toolkit?style=flat&color=blue)](https://github.com/sannchhiitttt/flutter-agent-toolkit/stargazers)
 [![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20macOS%20%7C%20Windows-blueviolet)](#-quickstart-installation)
 [![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
@@ -12,7 +12,7 @@
 
 **Supercharge Antigravity, Cursor, Claude Code, and VS Code into an elite Flutter pair-programmer.**
 
-[Features](#-why-this-stack-supercharges-flutter) • [Architecture](#-architecture) • [Quickstart](#-quickstart-installation) • [MCP Servers](#-included-mcp-servers) • [Agent Skills](#-specialized-agent-skills) • [Author & Credits](#-author--credits)
+[Features](#-why-this-stack-supercharges-flutter) • [Architecture](#-architecture) • [Quickstart](#-quickstart-installation) • [MCP Servers](#-included-mcp-servers) • [Agent Skills](#-specialized-agent-skills) • [Verification](#-verification--cross-check) • [Author & Credits](#-author--credits)
 
 ---
 
@@ -20,16 +20,16 @@
 
 ## 🌟 Why This Stack Supercharges Flutter
 
-Traditional coding agents often suffer from **context amnesia**, **blind refactoring**, and **an inability to verify UI changes**. The **Flutter Agent Toolkit** solves this by connecting cognitive memory, structural code intelligence, and live app automation:
+Traditional coding agents often suffer from **context amnesia**, **token bloat from verbose logs**, **blind refactoring**, and **an inability to verify UI changes**. The **Flutter Agent Toolkit** solves this by connecting cognitive memory, context compression, structural code intelligence, and live app automation:
 
 | Component | Flutter Superpower | The Pain It Solves |
 | :--- | :--- | :--- |
 | 🧠 **EvolveMem-Memory** | Retains your state management (Bloc/Riverpod/Signals), theme tokens, API models, and architectural decisions across sessions. | Stops the AI from forgetting project rules and asking repetitive setup questions every conversation. |
+| 🗜️ **Headroom MCP & Proxy** | Compresses verbose `flutter test` / `dart analyze` logs, Marionette widget trees, and Graphify JSON payloads before they reach the LLM. | Prevents context window overflow, cuts token usage significantly, and keeps long Flutter debugging sessions sharp. |
 | 🕸️ **Graphify AST** | Maps widget hierarchy dependencies, caller trees, and blast radius before touching any file. | Prevents silent regressions and broken provider chains when refactoring complex Flutter widgets. |
 | 🎭 **Marionette MCP** | Connects directly to the Dart VM Service to tap buttons, scroll, enter text, and inspect live widget trees. | Enables the AI to visually and functionally test its own Flutter UI code without manual intervention. |
 | 🎯 **Dart SDK MCP** | Real-time compiler diagnostics, analyzer errors, hot-reload/restart triggers, and pub package resolution. | Instant feedback on type mismatches, missing imports, and broken constraints. |
-| 🎨 **UI/UX Design Skills** | Enforces 8pt grid spacing, micro-interactions, responsive breakpoints, and modern Material 3 / Cupertino styling. | Upgrades generic code into high-polish, production-grade mobile and desktop experiences. |
-| 🌐 **SEO Suite** | Audits crawlability, generates JSON-LD schema, meta tags, and OpenGraph headers for **Flutter Web**. | Overcomes the classic SEO challenges of Flutter single-page web applications. |
+| 🎨 **Flutter & UI/UX Skills** | Enforces Flutter architecture, responsive layouts, widget/unit testing, and modern Material 3 / Cupertino design guidance. | Upgrades generic code into high-polish, production-grade mobile, web, and desktop experiences. |
 
 ---
 
@@ -40,14 +40,17 @@ Traditional coding agents often suffer from **context amnesia**, **blind refacto
                     │      AI Agent (Antigravity / Cursor / Claude)  │
                     └───────────────────────┬───────────────────────┘
                                             │
+                            (Optional Headroom HTTP Proxy / Wrap)
+                                            │
                 ┌───────────────────────────┼───────────────────────────┐
                 ▼                           ▼                           ▼
    ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐
-   │    🧠 Cognitive Layer   │ │   ⚡ Execution Layer    │ │   🎨 Domain Guidance    │
+   │  🧠 Cognitive & Context │ │   ⚡ Execution Layer    │ │   🎨 Domain Guidance    │
    ├─────────────────────────┤ ├─────────────────────────┤ ├─────────────────────────┤
    │ • EvolveMem Memory      │ │ • Dart SDK MCP          │ │ • Flutter & Dart Skills │
-   │   (SQLite + FTS5)       │ │ • Marionette UI Driver  │ │ • UI/UX Design System   │
-   │ • Graphify AST Graph    │ │ • Hot Reload / Restart  │ │ • Web SEO Suite         │
+   │   (SQLite + FTS5)       │ │ • Marionette UI Driver  │ │ • UI/UX Design Skills   │
+   │ • Headroom Compression  │ │ • Hot Reload / Restart  │ │   (skills-lock.json)    │
+   │ • Graphify AST Graph    │ │                         │ │                         │
    └─────────────────────────┘ └─────────────────────────┘ └─────────────────────────┘
 ```
 
@@ -55,11 +58,9 @@ Traditional coding agents often suffer from **context amnesia**, **blind refacto
 
 ## ⚡ Quickstart Installation
 
-One-click automated setup scripts for **Linux (Fedora, Ubuntu, Debian, Arch)**, **macOS**, and **Windows 10/11**:
+One-click automated setup scripts for **Linux (Fedora, Ubuntu, Debian, Arch)**, **macOS**, and **Windows 10/11**. Both installers automatically resolve exact binary paths across standard OS locations, safely merge existing `.vscode/mcp.json` and `.mcp.json` files (without UTF-8 BOM), and run a post-install cross-check suite.
 
 ### 🐧 Linux & 🍎 macOS
-
-Clone the repository and run the automated installer:
 
 ```bash
 git clone https://github.com/sannchhiitttt/flutter-agent-toolkit.git
@@ -69,14 +70,14 @@ chmod +x install.sh
 ```
 
 > **Options:**
-> * `--target <dir>`: Sets up MCP configuration and deploys skills directly into your Flutter workspace.
-> * `--global`: Installs skills globally into `~/.gemini/skills`, `~/.claude/skills`, and `~/.agents/skills`.
+> * `--target <dir>`: Sets up MCP configuration (with resolved binary paths) and deploys skills into your Flutter workspace.
+> * `--global`: Installs skills globally into your user agent skill directories.
+> * `--headroom-proxy-url <url>`: Optionally links `headroom mcp serve` to a local proxy (e.g., `http://127.0.0.1:8787`).
+> * `--verify`: Runs the prerequisite, path, JSON, and MCP handshake cross-check without reinstalling.
 
 ---
 
 ### 🪟 Windows (PowerShell)
-
-Open PowerShell as Administrator or ensure script execution is enabled:
 
 ```powershell
 git clone https://github.com/sannchhiitttt/flutter-agent-toolkit.git
@@ -85,35 +86,49 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\install.ps1 -Target "C:\path\to\your\flutter_project"
 ```
 
+> **Options:**
+> * `-Target <dir>`: Sets up `.vscode\mcp.json` and `.mcp.json` (UTF-8 without BOM) and deploys skills into your workspace.
+> * `-Global`: Installs skills globally.
+> * `-HeadroomProxyUrl <url>`: Optionally passes `--proxy-url` to `headroom mcp serve`.
+> * `-Verify`: Runs the cross-check suite only.
+
 ---
 
 ## 📦 Included MCP Servers
 
 ### 1. 🧠 EvolveMem-Memory
 * **What it does**: A lightweight FastMCP server powered by SQLite with full-text search (FTS5).
-* **Location**: `tools/evolvemem_mcp/`
+* **Location**: [`tools/evolvemem_mcp/`](tools/evolvemem_mcp/)
 * **Tools**:
   * `remember`: Store key decisions, conventions, and state architectures.
   * `search_memory`: Retrieve past decisions using semantic keywords or tags.
   * `recent_memory`: Snapshot of the latest project memory items.
-  * `memory_stats`: Health and memory metrics.
+  * `get_memory`, `forget_memory`, `list_projects`, and `memory_stats`.
 
-### 2. 🎭 Marionette MCP
+### 2. 🗜️ Headroom (`headroomlabs-ai/headroom`)
+* **What it does**: Local context-optimization and token-compression engine (`headroom-ai[all]`) installed as both an **MCP server** (`headroom mcp serve`) and an optional **HTTP proxy / CLI wrapper** (`headroom proxy`, `headroom wrap`).
+* **Location**: [`tools/headroom/`](tools/headroom/)
+* **MCP Tools**:
+  * `headroom_compress`: Compress large logs, files, or JSON payloads on demand into compact summaries with a retrieval hash.
+  * `headroom_retrieve`: Fetch the exact uncompressed content by hash when full fidelity is needed.
+  * `headroom_stats`: Track session token savings and compression metrics.
+* **Optional Proxy / Wrap Mode**:
+  * Start the local proxy with `./tools/headroom/start-proxy.sh` (Linux/macOS) or `.\tools\headroom\start-proxy.ps1` (Windows), or wrap agents directly via `headroom wrap claude`.
+
+### 3. 🎭 Marionette MCP
 * **What it does**: Live Flutter app automation tool for agent pair-programming.
 * **Capabilities**:
   * Live widget tree exploration (`get_interactive_elements`).
   * User interaction emulation (`tap`, `double_tap`, `swipe`, `scroll_to`, `enter_text`).
-  * Visual inspection (`take_screenshots`).
-  * Live developer runtime controls (`hot_reload`, `hot_restart`).
+  * Visual inspection (`take_screenshots`) and developer controls (`hot_reload`, `hot_restart`).
 
-### 3. 🕸️ Graphify MCP
+### 4. 🕸️ Graphify MCP
 * **What it does**: AST knowledge graph generation and dependency impact analyzer.
 * **Capabilities**:
   * Explores caller-callee graphs (`query_graph`, `get_node`, `get_neighbors`).
-  * Identifies architectural bottlenecks (`god_nodes`).
-  * Computes blast radius before refactoring (`get_pr_impact`).
+  * Identifies architectural bottlenecks (`god_nodes`) and computes blast radius (`get_pr_impact`).
 
-### 4. 🎯 Dart SDK MCP
+### 5. 🎯 Dart SDK MCP
 * **What it does**: Directly invokes the official Dart compiler MCP server built into the Dart/Flutter SDK (`dart mcp-server`).
 * **Capabilities**:
   * Instant static analysis and compile error diagnostics.
@@ -124,24 +139,50 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ## 🎨 Specialized Agent Skills
 
-The toolkit includes curated, battle-tested agent skills referenced in [`skills-lock.json`](skills-lock.json):
+The toolkit installs curated agent skills declared in [`skills-lock.json`](skills-lock.json) via `npx skills add` (requires Node.js/`npx`):
 
-* **📱 Flutter Engineering**:
+* **📱 Flutter Engineering** (`flutter/agent-plugins`):
   * `flutter-apply-architecture-best-practices`
   * `flutter-build-responsive-layout`
   * `flutter-add-widget-test` & `flutter-add-integration-test`
   * `flutter-fix-layout-issues`
   * `flutter-setup-declarative-routing`
-* **🎯 Dart Excellence**:
+* **🎯 Dart Excellence** (`flutter/agent-plugins`):
   * `dart-run-static-analysis`
   * `dart-fix-runtime-errors`
   * `dart-add-unit-test`
 * **🎨 UI/UX & Design**:
-  * `ui-ux-pro-max` (Modern design tokens, responsive breakpoints, ergonomics)
-  * `frontend-design` & `web-design-guidelines`
-  * `taste-skill` & `impeccable`
-* **🌐 Web & Flutter Web SEO**:
-  * `seo-audit`, `seo-technical`, `seo-schema`, `seo-geo`, and `seo-content`
+  * `ui-ux-pro-max` (`nextlevelbuilder/ui-ux-pro-max-skill`)
+  * `frontend-design` (`anthropics/skills`)
+  * `web-design-guidelines` (`vercel-labs/agent-skills`)
+  * `taste-skill` (`Leonxlnx/taste-skill`)
+
+---
+
+## ✅ Verification & Cross-Check
+
+Both installers automatically run [`tools/verify_toolkit.py`](tools/verify_toolkit.py) at the end of setup. You can also run it directly at any time to verify prerequisites, resolved binary paths, BOM-free JSON configs, and live MCP server handshakes:
+
+```bash
+python3 tools/verify_toolkit.py --target /path/to/your/flutter_project --toolkit .
+```
+
+Or via the installer flags:
+
+```bash
+./install.sh --verify --target /path/to/your/flutter_project
+```
+
+```powershell
+.\install.ps1 -Verify -Target "C:\path\to\your\flutter_project"
+```
+
+---
+
+## 🧹 Uninstalling
+
+* **Linux / macOS**: `./uninstall.sh`
+* **Windows (PowerShell)**: `.\uninstall.ps1`
 
 ---
 
@@ -149,16 +190,26 @@ The toolkit includes curated, battle-tested agent skills referenced in [`skills-
 
 ```
 flutter-agent-toolkit/
-├── install.sh                  # Automated installer for Linux (Fedora/Ubuntu/Arch) & macOS
+├── install.sh                  # Automated installer for Linux & macOS
 ├── install.ps1                 # Automated installer for Windows PowerShell
-├── uninstall.sh                # Clean uninstaller script
+├── uninstall.sh                # Uninstaller for Linux & macOS
+├── uninstall.ps1               # Uninstaller for Windows PowerShell
 ├── skills-lock.json            # Curated registry of agent skills
-├── templates/                  # Ready-to-use MCP configuration files
-│   ├── vscode-mcp.json         # For .vscode/mcp.json in your project
+├── LICENSE                     # MIT License
+├── templates/                  # Reference MCP configuration templates
+│   ├── vscode-mcp.json         # For .vscode/mcp.json
 │   ├── mcp.json                # For project root .mcp.json
 │   └── claude-desktop-mcp.json # For Claude Desktop integration
 └── tools/
+    ├── configure_mcp.py        # Cross-platform binary path resolver & safe JSON merger
+    ├── install_skills.py       # Skills deployer (local folder or skills-lock.json via npx)
+    ├── verify_toolkit.py       # Post-install requirement & MCP handshake cross-checker
+    ├── headroom/               # Headroom MCP & local compression proxy helpers
+    │   ├── README.md
+    │   ├── start-proxy.sh
+    │   └── start-proxy.ps1
     └── evolvemem_mcp/          # FastMCP persistent memory server
+        ├── README.md
         ├── server.py           # FastMCP tool declarations
         ├── storage.py          # SQLite FTS5 database implementation
         └── requirements.txt    # Python dependencies
@@ -176,6 +227,7 @@ flutter-agent-toolkit/
 Special thanks to the open-source communities driving modern agentic development:
 * **The Flutter & Dart Team** ([Google](https://flutter.dev)) for the `dart mcp-server` and the Flutter ecosystem.
 * **Anthropic** for pioneering the [Model Context Protocol (MCP)](https://modelcontextprotocol.io).
+* **[Headroom Labs](https://github.com/headroomlabs-ai/headroom)** for the open-source Headroom context compression engine and MCP server.
 * The creators of **Marionette MCP** for Flutter UI automation.
 * The creators of **Graphify** for AST code knowledge graphing.
 * The open-source AI community for curated agent skill patterns.

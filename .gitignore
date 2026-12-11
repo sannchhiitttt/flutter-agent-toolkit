@@ -1,0 +1,23 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Runtime generated wrappers & databases
+run_evolvemem.cmd
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Generated IDE / MCP artifacts & backups
+.graphify_ast.json
+*.bak
+*.bak.*
+
+# OS files
+.DS_Store
+Thumbs.db

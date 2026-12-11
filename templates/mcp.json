@@ -20,9 +20,16 @@
     "evolvemem-memory": {
       "command": "python3",
       "args": [
-        "tools/evolvemem_mcp/server.py",
+        "{{TOOLKIT_DIR}}/tools/evolvemem_mcp/server.py",
         "--db",
         "~/.evolvemem/memories.sqlite3"
+      ]
+    },
+    "headroom": {
+      "command": "headroom",
+      "args": [
+        "mcp",
+        "serve"
       ]
     }
   }

@@ -10,7 +10,7 @@ from storage import MemoryStore, get_current_project
 
 DEFAULT_DB = Path(
     os.environ.get("EVOLVEMEM_DB", str(Path.home() / ".evolvemem" / "memories.sqlite3"))
-)
+).expanduser().resolve()
 store = MemoryStore(DEFAULT_DB)
 mcp = FastMCP("evolvemem-memory")
 
@@ -143,7 +143,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    db_path = Path(args.db)
+    db_path = Path(args.db).expanduser().resolve()
 
     global store
     store = MemoryStore(db_path)
