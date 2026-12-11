@@ -62,18 +62,20 @@ Install and configure everything in one command across **Linux**, **macOS**, and
 
 ### 🚀 Single-Command `npx` CLI (Recommended)
 
-Run directly from GitHub in any Flutter project directory:
+Run directly in any Flutter project directory (published on npm as [`flutter-agent-toolkit`](https://www.npmjs.com/package/flutter-agent-toolkit)):
 
 ```bash
-npx github:sannchhiitttt/flutter-agent-toolkit --target /path/to/your/flutter_project
+npx flutter-agent-toolkit@latest --target /path/to/your/flutter_project
 ```
 
-Or install globally once published to npm:
+Or install globally:
 
 ```bash
 npm install -g flutter-agent-toolkit
 flutter-agent-toolkit --target /path/to/your/flutter_project
 ```
+
+*(To run directly from GitHub on npm v12+: `npx --allow-git=all github:sannchhiitttt/flutter-agent-toolkit --target .`)*
 
 > **CLI Options:**
 > * `--target <dir>`: Target Flutter workspace (defaults to current directory).
