@@ -183,7 +183,7 @@ The toolkit installs curated agent skills declared in [`skills-lock.json`](skill
   * `ui-ux-pro-max` (`nextlevelbuilder/ui-ux-pro-max-skill`)
   * `frontend-design` (`anthropics/skills`)
   * `web-design-guidelines` (`vercel-labs/agent-skills`)
-  * `taste-skill` (`Leonxlnx/taste-skill`)
+  * `design-taste-frontend` (`Leonxlnx/taste-skill`)
 
 ---
 

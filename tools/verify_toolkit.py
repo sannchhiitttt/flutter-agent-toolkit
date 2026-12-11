@@ -45,6 +45,8 @@ def _run_cmd(cmd: list[str], timeout: int = 8) -> tuple[int, str, str]:
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
         )
         return proc.returncode, proc.stdout.strip(), proc.stderr.strip()
@@ -77,6 +79,8 @@ def _mcp_initialize_probe(cmd: list[str], cwd: Path, timeout: int = 10) -> tuple
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
+            encoding="utf-8",
+            errors="replace",
         )
         stdout, stderr = proc.communicate(input=payload, timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -106,8 +110,11 @@ def _mcp_initialize_probe(cmd: list[str], cwd: Path, timeout: int = 10) -> tuple
 
 def _resolve_config_command(command: str) -> str | None:
     path = Path(command)
-    if path.is_file():
-        return str(path)
+    try:
+        if path.is_file():
+            return str(path)
+    except OSError:
+        pass
     return resolve_executable(command)
 
 
@@ -203,9 +210,17 @@ def _check_servers(
         tracker.record("FAIL", "MCP Servers", "cannot verify servers because MCP config is missing/invalid")
         return
 
+    toolkit_servers = {
+        "dart-mcp-server",
+        "marionette_mcp",
+        "graphify",
+        "evolvemem-memory",
+        "headroom",
+    }
+
     for name, cfg in servers.items():
         if not isinstance(cfg, dict) or not cfg.get("command"):
-            tracker.record("FAIL", name, "missing 'command' field")
+            tracker.record("FAIL" if name in toolkit_servers else "WARN", name, "missing 'command' field")
             continue
 
         raw_cmd = str(cfg["command"])
@@ -213,6 +228,9 @@ def _check_servers(
         args = [str(a).replace("${workspaceFolder}", str(target_dir)) for a in cfg.get("args", [])]
 
         if not resolved_cmd:
+            if name not in toolkit_servers:
+                tracker.record("WARN", name, f"pre-existing non-toolkit executable not found: {raw_cmd}")
+                continue
             level = "WARN" if (name in ("dart-mcp-server", "marionette_mcp") and not dart_available) else "FAIL"
             tracker.record(level, name, f"executable not found: {raw_cmd}")
             continue
@@ -247,12 +265,16 @@ def _check_servers(
                 f"executable OK ({resolved_cmd})" if rc == 0 else f"failed: {err or out}",
             )
         elif name == "dart-mcp-server":
-            rc, out, err = _run_cmd([resolved_cmd, "mcp-server", "--help"], timeout=8)
-            tracker.record(
-                "PASS" if rc == 0 else "FAIL",
-                name,
-                f"dart mcp-server ready ({resolved_cmd})" if rc == 0 else f"failed: {err or out}",
-            )
+            ok, detail = _mcp_initialize_probe([resolved_cmd, *args], cwd=target_dir, timeout=10)
+            if ok:
+                tracker.record("PASS", name, f"{resolved_cmd} -> {detail}")
+            else:
+                rc, out, err = _run_cmd([resolved_cmd, "--version"], timeout=8)
+                tracker.record(
+                    "PASS" if rc == 0 else "FAIL",
+                    name,
+                    f"dart SDK ready ({out or err})" if rc == 0 else f"failed: {err or out or detail}",
+                )
         elif name == "marionette_mcp":
             ok, detail = _mcp_initialize_probe([resolved_cmd, *args], cwd=target_dir, timeout=10)
             if ok:

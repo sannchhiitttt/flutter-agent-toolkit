@@ -11,10 +11,10 @@
       "sourceType": "github",
       "skillPath": "skills/web-design-guidelines/SKILL.md"
     },
-    "taste-skill": {
+    "design-taste-frontend": {
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github",
-      "skillPath": "skills/taste-skill/SKILL.md"
+      "skillPath": "SKILL.md"
     },
     "ui-ux-pro-max": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",

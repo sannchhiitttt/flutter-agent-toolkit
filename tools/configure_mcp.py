@@ -33,6 +33,8 @@ def _candidate_bin_dirs() -> list[Path]:
                 Path("C:/src/flutter/bin"),
                 Path("C:/flutter/bin"),
                 Path("C:/tools/flutter/bin"),
+                Path("C:/Program Files/nodejs"),
+                local_app_data / "Programs" / "nodejs",
                 Path(sys.executable).parent,
                 Path(sys.executable).parent / "Scripts",
             ]
@@ -91,12 +93,18 @@ def resolve_executable(name: str) -> str | None:
 
     extensions = [".exe", ".cmd", ".bat", ""] if os.name == "nt" else [""]
     for directory in _candidate_bin_dirs():
-        if not directory.is_dir():
+        try:
+            if not directory.is_dir():
+                continue
+        except OSError:
             continue
         for ext in extensions:
             candidate = directory / f"{name}{ext}"
-            if candidate.is_file() and (os.name == "nt" or os.access(candidate, os.X_OK)):
-                return _prefer_dart_exe(str(candidate))
+            try:
+                if candidate.is_file() and (os.name == "nt" or os.access(candidate, os.X_OK)):
+                    return _prefer_dart_exe(str(candidate))
+            except OSError:
+                continue
     return None
 
 

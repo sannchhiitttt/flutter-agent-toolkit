@@ -74,6 +74,8 @@ def _install_from_lockfile(
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 timeout=120,
             )
             if proc.returncode == 0:

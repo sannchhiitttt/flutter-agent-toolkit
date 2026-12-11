@@ -212,11 +212,10 @@ if (-not (Test-Path $VenvDir)) {
 }
 
 $VenvPython = Join-Path $VenvDir "Scripts\python.exe"
-$VenvPip = Join-Path $VenvDir "Scripts\pip.exe"
 
-& $VenvPip install --quiet --upgrade pip
+& $VenvPython -m pip install --quiet --upgrade pip
 $ReqFile = Join-Path $ScriptDir "tools\evolvemem_mcp\requirements.txt"
-& $VenvPip install --quiet -r $ReqFile
+& $VenvPython -m pip install --quiet -r $ReqFile
 
 $MemDbPath = Join-Path $EvolveMemDir "memories.sqlite3"
 $ServerPy = Join-Path $ScriptDir "tools\evolvemem_mcp\server.py"

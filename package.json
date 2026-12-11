@@ -1,6 +1,6 @@
 {
   "name": "flutter-agent-toolkit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "AI-Agentic MCP Servers, Headroom context compression, and Agent Skills installer for Flutter",
   "bin": {
     "flutter-agent-toolkit": "bin/cli.js"
