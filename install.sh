@@ -263,6 +263,9 @@ generate_mcp_config() {
   if [ -n "$HEADROOM_PROXY_URL" ]; then
     args+=(--headroom-proxy-url "$HEADROOM_PROXY_URL")
   fi
+  if [ "$INSTALL_GLOBAL" = true ]; then
+    args+=(--global)
+  fi
 
   python3 "$SCRIPT_DIR/tools/configure_mcp.py" "${args[@]}"
 }

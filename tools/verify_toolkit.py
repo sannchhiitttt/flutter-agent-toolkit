@@ -161,40 +161,80 @@ def _check_prerequisites(tracker: CheckTracker) -> bool:
     return dart_available
 
 
-def _check_mcp_configs(tracker: CheckTracker, target_dir: Path) -> dict[str, Any] | None:
-    print("\n2. MCP Configuration Files:")
+def _validate_mcp_json_file(
+    tracker: CheckTracker,
+    label: str,
+    cfg_path: Path,
+    expected: set[str],
+) -> dict[str, Any] | None:
+    if not cfg_path.is_file():
+        tracker.record("FAIL", label, "file does not exist")
+        return None
+
+    raw_bytes = cfg_path.read_bytes()
+    if raw_bytes.startswith(b"\xef\xbb\xbf"):
+        tracker.record("FAIL", label, "contains UTF-8 BOM (breaks many MCP/JSON parsers)")
+        return None
+
+    try:
+        data = json.loads(raw_bytes.decode("utf-8"))
+    except Exception as exc:
+        tracker.record("FAIL", label, f"invalid JSON: {exc}")
+        return None
+
+    servers = data.get("mcpServers")
+    if not isinstance(servers, dict):
+        tracker.record("FAIL", label, "missing 'mcpServers' object")
+        return None
+
+    missing = sorted(expected - set(servers.keys()))
+    if missing:
+        tracker.record("FAIL", label, f"missing server entries: {', '.join(missing)}")
+        return None
+
+    tracker.record("PASS", label, f"valid UTF-8 (no BOM), {len(servers)} servers configured")
+    return servers
+
+
+def _check_mcp_configs(
+    tracker: CheckTracker, target_dir: Path, is_global: bool
+) -> dict[str, Any] | None:
+    print("\n2. MCP & IDE Plugin Configurations:")
     expected = {"dart-mcp-server", "marionette_mcp", "graphify", "evolvemem-memory", "headroom"}
     merged_servers: dict[str, Any] | None = None
 
     for rel in (".vscode/mcp.json", ".mcp.json"):
-        cfg_path = target_dir / rel
-        if not cfg_path.is_file():
-            tracker.record("FAIL", rel, "file does not exist")
-            continue
+        servers = _validate_mcp_json_file(tracker, rel, target_dir / rel, expected)
+        if merged_servers is None and servers is not None:
+            merged_servers = servers
 
-        raw_bytes = cfg_path.read_bytes()
-        if raw_bytes.startswith(b"\xef\xbb\xbf"):
-            tracker.record("FAIL", rel, "contains UTF-8 BOM (breaks many MCP/JSON parsers)")
-            continue
-
+    ag_plugin_dir = (
+        Path.home() / ".gemini" / "config" / "plugins" / "flutter-agent-toolkit"
+        if is_global
+        else target_dir / ".agents" / "plugins" / "flutter-agent-toolkit"
+    )
+    plugin_json = ag_plugin_dir / "plugin.json"
+    if plugin_json.is_file():
         try:
-            data = json.loads(raw_bytes.decode("utf-8"))
+            json.loads(plugin_json.read_bytes().decode("utf-8"))
+            tracker.record("PASS", "Antigravity plugin.json", str(plugin_json))
         except Exception as exc:
-            tracker.record("FAIL", rel, f"invalid JSON: {exc}")
-            continue
+            tracker.record("FAIL", "Antigravity plugin.json", f"invalid JSON: {exc}")
+    else:
+        tracker.record("FAIL", "Antigravity plugin.json", f"missing at {plugin_json}")
 
-        servers = data.get("mcpServers")
-        if not isinstance(servers, dict):
-            tracker.record("FAIL", rel, "missing 'mcpServers' object")
-            continue
+    ag_mcp = ag_plugin_dir / "mcp_config.json"
+    _validate_mcp_json_file(tracker, "Antigravity mcp_config.json", ag_mcp, expected)
 
-        missing = sorted(expected - set(servers.keys()))
-        if missing:
-            tracker.record("FAIL", rel, f"missing server entries: {', '.join(missing)}")
-        else:
-            tracker.record("PASS", rel, f"valid UTF-8 (no BOM), {len(servers)} servers configured")
-            if merged_servers is None:
-                merged_servers = servers
+    for label, ext_path in (
+        ("Cursor .cursor/mcp.json", target_dir / ".cursor" / "mcp.json"),
+        ("Windsurf mcp_config.json", Path.home() / ".codeium" / "windsurf" / "mcp_config.json"),
+    ):
+        try:
+            if ext_path.is_file():
+                _validate_mcp_json_file(tracker, label, ext_path, expected)
+        except OSError:
+            pass
 
     return merged_servers
 
@@ -297,10 +337,13 @@ def _check_skills(tracker: CheckTracker, target_dir: Path, is_global: bool) -> N
     existing_dirs = 0
 
     for root in skill_roots:
-        if root.is_dir():
-            existing_dirs += 1
-            for skill_md in root.glob("*/SKILL.md"):
-                found_skills.add(skill_md.parent.name)
+        try:
+            if root.is_dir():
+                existing_dirs += 1
+                for skill_md in root.glob("*/SKILL.md"):
+                    found_skills.add(skill_md.parent.name)
+        except OSError:
+            continue
 
     if found_skills:
         tracker.record(
@@ -336,7 +379,7 @@ def main() -> int:
 
     tracker = CheckTracker()
     dart_available = _check_prerequisites(tracker)
-    servers = _check_mcp_configs(tracker, target_dir)
+    servers = _check_mcp_configs(tracker, target_dir, args.global_skills)
     _check_servers(tracker, servers, target_dir, dart_available)
     _check_skills(tracker, target_dir, args.global_skills)
 

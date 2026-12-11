@@ -247,6 +247,9 @@ $CfgArgs = @(
 if ($HeadroomProxyUrl) {
     $CfgArgs += @("--headroom-proxy-url", $HeadroomProxyUrl)
 }
+if ($Global) {
+    $CfgArgs += "--global"
+}
 & $PythonPath @CfgArgs
 if ($LASTEXITCODE -ne 0) {
     Write-Err "Failed to configure MCP JSON files."

@@ -12,6 +12,11 @@ if (Test-Path $EvolveMemWrapper) {
     Remove-Item $EvolveMemWrapper -Force
 }
 
+$GlobalAgPlugin = Join-Path $env:USERPROFILE ".gemini\config\plugins\flutter-agent-toolkit"
+if (Test-Path $GlobalAgPlugin) {
+    Remove-Item $GlobalAgPlugin -Recurse -Force
+}
+
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $LegacyWrapper = Join-Path $ScriptDir "tools\evolvemem_mcp\run_evolvemem.cmd"
 if (Test-Path $LegacyWrapper) {

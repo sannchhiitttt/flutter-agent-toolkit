@@ -58,7 +58,7 @@ Traditional coding agents often suffer from **context amnesia**, **token bloat f
 
 ## ⚡ Quickstart Installation
 
-Install and configure everything in one command across **Linux**, **macOS**, and **Windows** — no `git clone`, `chmod +x`, or `Set-ExecutionPolicy` required. Both the `npx` CLI and the OS scripts automatically resolve exact binary paths, safely merge existing `.vscode/mcp.json` and `.mcp.json` files (without UTF-8 BOM), and run a post-install cross-check suite.
+Install and configure everything in one command across **Linux**, **macOS**, and **Windows** — no `git clone`, `chmod +x`, or `Set-ExecutionPolicy` required. Both the `npx` CLI and the OS scripts automatically resolve exact binary paths, generate an **Antigravity IDE plugin bundle** (`.agents/plugins/flutter-agent-toolkit/` or `~/.gemini/config/plugins/flutter-agent-toolkit/` with `--global`), auto-detect installed tools (**VS Code**, **Claude Code**, **Cursor**, **Windsurf**, **Claude Desktop**), safely merge configs without UTF-8 BOM, and run a post-install cross-check suite.
 
 ### 🚀 Single-Command `npx` CLI (Recommended)
 

@@ -6,6 +6,7 @@ set -euo pipefail
 echo "Uninstalling Flutter Agent Toolkit MCP servers and tools..."
 
 rm -f "$HOME/.local/bin/evolvemem-mcp"
+rm -rf "$HOME/.gemini/config/plugins/flutter-agent-toolkit"
 
 if command -v dart &>/dev/null; then
   dart pub global deactivate marionette_mcp 2>/dev/null || true
