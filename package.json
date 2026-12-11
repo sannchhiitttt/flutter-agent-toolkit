@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "AI-Agentic MCP Servers, Headroom context compression, and Agent Skills installer for Flutter",
   "bin": {
-    "flutter-agent-toolkit": "./bin/cli.js"
+    "flutter-agent-toolkit": "bin/cli.js"
   },
   "files": [
     "bin/",
@@ -36,7 +36,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/sannchhiitttt/flutter-agent-toolkit.git"
+    "url": "git+https://github.com/sannchhiitttt/flutter-agent-toolkit.git"
   },
   "homepage": "https://github.com/sannchhiitttt/flutter-agent-toolkit#readme",
   "bugs": {
