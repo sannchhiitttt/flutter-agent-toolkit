@@ -1,0 +1,47 @@
+{
+  "name": "flutter-agent-toolkit",
+  "version": "1.0.0",
+  "description": "AI-Agentic MCP Servers, Headroom context compression, and Agent Skills installer for Flutter",
+  "bin": {
+    "flutter-agent-toolkit": "./bin/cli.js"
+  },
+  "files": [
+    "bin/",
+    "tools/",
+    "templates/",
+    "install.sh",
+    "install.ps1",
+    "uninstall.sh",
+    "uninstall.ps1",
+    "skills-lock.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "flutter",
+    "dart",
+    "mcp",
+    "model-context-protocol",
+    "headroom",
+    "evolvemem",
+    "graphify",
+    "marionette",
+    "ai-agent",
+    "claude-code",
+    "cursor",
+    "antigravity"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sannchhiitttt/flutter-agent-toolkit.git"
+  },
+  "homepage": "https://github.com/sannchhiitttt/flutter-agent-toolkit#readme",
+  "bugs": {
+    "url": "https://github.com/sannchhiitttt/flutter-agent-toolkit/issues"
+  },
+  "author": "Sanchit Bhise",
+  "license": "MIT"
+}

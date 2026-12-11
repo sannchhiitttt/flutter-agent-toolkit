@@ -18,6 +18,11 @@ run_evolvemem.cmd
 *.bak
 *.bak.*
 
+# Node / npm
+node_modules/
+package-lock.json
+npm-debug.log*
+
 # OS files
 .DS_Store
 Thumbs.db

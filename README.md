@@ -58,9 +58,35 @@ Traditional coding agents often suffer from **context amnesia**, **token bloat f
 
 ## ⚡ Quickstart Installation
 
-One-click automated setup scripts for **Linux (Fedora, Ubuntu, Debian, Arch)**, **macOS**, and **Windows 10/11**. Both installers automatically resolve exact binary paths across standard OS locations, safely merge existing `.vscode/mcp.json` and `.mcp.json` files (without UTF-8 BOM), and run a post-install cross-check suite.
+Install and configure everything in one command across **Linux**, **macOS**, and **Windows** — no `git clone`, `chmod +x`, or `Set-ExecutionPolicy` required. Both the `npx` CLI and the OS scripts automatically resolve exact binary paths, safely merge existing `.vscode/mcp.json` and `.mcp.json` files (without UTF-8 BOM), and run a post-install cross-check suite.
 
-### 🐧 Linux & 🍎 macOS
+### 🚀 Single-Command `npx` CLI (Recommended)
+
+Run directly from GitHub in any Flutter project directory:
+
+```bash
+npx github:sannchhiitttt/flutter-agent-toolkit --target /path/to/your/flutter_project
+```
+
+Or install globally once published to npm:
+
+```bash
+npm install -g flutter-agent-toolkit
+flutter-agent-toolkit --target /path/to/your/flutter_project
+```
+
+> **CLI Options:**
+> * `--target <dir>`: Target Flutter workspace (defaults to current directory).
+> * `--global`: Installs skills globally into user agent skill directories.
+> * `--headroom-proxy-url <url>`: Links `headroom mcp serve` to a local proxy (e.g. `http://127.0.0.1:8787`).
+> * `--verify`: Cross-checks prerequisites, MCP paths, JSON, and server handshakes.
+> * `--proxy [port]`: Starts the local Headroom compression proxy (default port `8787`).
+> * `--uninstall`: Uninstalls toolkit MCP servers and wrappers.
+> * *(Note: When run via `npx`, runtime files are persisted to `~/.flutter-agent-toolkit` so MCP paths remain valid after `npx` cache cleanup.)*
+
+---
+
+### 🐧 Manual Install — Linux & 🍎 macOS
 
 ```bash
 git clone https://github.com/sannchhiitttt/flutter-agent-toolkit.git
@@ -190,6 +216,9 @@ Or via the installer flags:
 
 ```
 flutter-agent-toolkit/
+├── package.json                # Zero-dependency npx CLI package manifest
+├── bin/
+│   └── cli.js                  # Cross-platform npx orchestrator (Windows/macOS/Linux)
 ├── install.sh                  # Automated installer for Linux & macOS
 ├── install.ps1                 # Automated installer for Windows PowerShell
 ├── uninstall.sh                # Uninstaller for Linux & macOS
